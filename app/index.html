@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F5B3E">
+<title>Actions Aziz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-400.woff2) format("woff2")}@font-face{font-family:Onest;font-weight:500;font-display:swap;src:url(fonts/onest-500.woff2) format("woff2")}@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(fonts/onest-600.woff2) format("woff2")}@font-face{font-family:Onest;font-weight:700;font-display:swap;src:url(fonts/onest-700.woff2) format("woff2")}</style>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>html,body{overscroll-behavior:none}body{margin:0;background:#F5F3EE;font-family:Onest,system-ui,sans-serif;color:#15201B}a{color:#0F5B3E}a:hover{color:#0A3F2B}*{box-sizing:border-box}button{font-family:inherit}input{font-family:inherit}@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}::-webkit-scrollbar{width:0}</style></helmet>
+<div style="height:100vh;height:100dvh">
+<div style="width:100%;height:100%;max-width:560px;margin:0 auto">
+<div ref="{{ rootRef }}" style="position:relative;width:100%;height:100%;overflow:hidden;background:var(--bg,#F5F3EE);color:var(--ink,#15201B);display:flex;flex-direction:column">
+<div style="height:env(safe-area-inset-top,0px);flex:none;background:{{ sb.bg }}"></div>
+<div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;display:flex;flex-direction:column">
+
+<sc-if value="{{ v.home }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Portefeuille" style="display:flex;flex-direction:column">
+<div style="background:var(--hero,#0F5B3E);color:#fff;padding:4px 22px 20px;display:flex;flex-direction:column;gap:16px;border-radius:0 0 28px 28px">
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:700">Actions Aziz</span><span style="font-size:12px;opacity:.75;display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:3px;background:{{ feed.dot }}"></span>{{ feed.label }}</span></div>
+<div style="display:flex;gap:6px"><button onClick="{{ toggleHide }}" aria-label="Masquer les montants" style="width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><sc-if value="{{ hide }}" hint-placeholder-val="{{ false }}"><path d="M4 4l16 16"></path></sc-if></svg></button><button onClick="{{ toggleTheme }}" aria-label="Thème" style="width:40px;height:40px;border-radius:20px;border:0;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></button></div></div>
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;opacity:.75">Valeur totale · MAD</span><span style="font-size:44px;font-weight:600;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums">{{ h.totInt }}<span style="opacity:.55">{{ h.totDec }}</span></span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px"><span style="font-size:11px;opacity:.75">Plus-value latente</span><span style="font-size:17px;font-weight:600;font-variant-numeric:tabular-nums">{{ h.pnl }}</span><span style="font-size:12px;color:{{ h.pnlC }};font-weight:600">{{ h.pnlPct }}</span></div>
+<div style="background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px"><span style="font-size:11px;opacity:.75">Aujourd’hui</span><span style="font-size:17px;font-weight:600;font-variant-numeric:tabular-nums">{{ h.day }}</span><span style="font-size:12px;font-weight:600"><span style="color:{{ h.dayC }}">{{ h.dayPct }}</span></span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums;min-height:16px">{{ h.c.caption }}</span>
+<svg viewBox="0 0 350 110" width="100%" height="110" preserveAspectRatio="none" onPointerMove="{{ h.c.onMove }}" onPointerLeave="{{ h.c.onLeave }}" style="display:block;touch-action:none;cursor:crosshair;overflow:visible"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"></stop><stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient></defs><polygon points="{{ h.c.area }}" fill="url(#hg)"></polygon><polyline points="{{ h.c.line }}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><sc-if value="{{ h.c.on }}" hint-placeholder-val="{{ false }}"><line x1="{{ h.c.x }}" x2="{{ h.c.x }}" y1="0" y2="110" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 3"></line><circle cx="{{ h.c.x }}" cy="{{ h.c.y }}" r="4.5" fill="#fff"></circle></sc-if></svg>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(0,0,0,.14);border-radius:12px;padding:4px">
+<sc-for list="{{ h.tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="border:0;border-radius:9px;height:32px;font-size:13px;font-weight:600;cursor:pointer;background:{{ t.bg }};color:{{ t.color }}">{{ t.k }}</button></sc-for>
+</div>
+</div>
+</div>
+<div style="padding:22px 20px 24px;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">Répartition</span><span style="color:var(--mut,#5E6862);font-variant-numeric:tabular-nums">Coût total {{ h.cost }}</span></div>
+<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:3px"><sc-for list="{{ h.alloc }}" as="a" hint-placeholder-count="3"><div style="flex:{{ a.w }};background:{{ a.color }}"></div></sc-for></div>
+<div style="display:flex;gap:16px;font-size:12px;color:var(--mut,#5E6862)"><sc-for list="{{ h.alloc }}" as="a" hint-placeholder-count="3"><span style="display:flex;gap:6px;align-items:center"><span style="width:8px;height:8px;border-radius:2px;background:{{ a.color }}"></span>{{ a.t }} {{ a.pct }}</span></sc-for></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:16px;font-weight:600">Positions</span>
+<sc-if value="{{ h.empty }}" hint-placeholder-val="{{ false }}"><div style="background:var(--gold,#FBF3DC);border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.45;color:var(--ink,#15201B)"><b>Saisissez vos positions.</b> Touchez une valeur, puis <b>Modifier</b> pour indiquer la quantité et le prix de revient. Ces chiffres restent sur ce téléphone.</div></sc-if>
+<sc-for list="{{ h.rows }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.onClick }}" style="border:1px solid var(--line,#E4E1D8);background:var(--card,#fff);color:inherit;border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:42px minmax(0,1fr) 64px auto;align-items:center;gap:12px;text-align:left;cursor:pointer"><div style="width:42px;height:42px;border-radius:12px;background:{{ r.color }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.t }}</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:15px;font-weight:600">{{ r.name }}</span><span style="font-size:12px;color:var(--mut,#5E6862);font-variant-numeric:tabular-nums">{{ r.sub }}</span></div><svg viewBox="0 0 64 28" width="64" height="28"><polyline points="{{ r.spark }}" fill="none" stroke="{{ r.pc }}" stroke-width="1.8" stroke-linejoin="round"></polyline></svg><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums"><span style="font-size:15px;font-weight:600"><span style="color:{{ r.vc }};transition:color .4s">{{ r.val }}</span></span><span style="font-size:12px;font-weight:600;color:{{ r.pc }}">{{ r.pnl }}</span></div></button>
+</sc-for>
+</div>
+<button onClick="{{ goDiv }}" style="border:0;background:var(--gold,#FBF3DC);color:inherit;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;cursor:pointer"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--goldink,#7A5A06)">Prochain dividende (estimé)</span><span style="font-size:14px;font-weight:600">AKT · détachement prévu en juin 2027</span></div><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ h.nextDiv }}</span></button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.detail }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Détail action" style="display:flex;flex-direction:column;padding:0 20px 24px;gap:18px">
+<div style="display:flex;align-items:center;gap:8px;height:56px;margin:0 -8px"><button onClick="{{ back }}" aria-label="Retour" style="width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></button><div style="flex:1;display:flex;flex-direction:column"><span style="font-size:16px;font-weight:700">{{ d.t }}</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ d.name }} · {{ d.sector }}</span></div><button onClick="{{ d.toggleStar }}" aria-label="Suivi" style="width:44px;height:44px;border:0;border-radius:22px;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{ d.starFill }}" stroke="{{ d.starStroke }}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:baseline;gap:6px"><span style="font-size:38px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:{{ d.pcol }};transition:color .4s">{{ d.price }}</span><span style="font-size:15px;color:var(--mut,#5E6862)">MAD</span></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="background:{{ d.chgBg }};color:{{ d.chgC }};font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;font-variant-numeric:tabular-nums">{{ d.chg }}</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ d.chgLabel }}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<svg viewBox="0 0 354 180" width="100%" height="180" preserveAspectRatio="none" onPointerMove="{{ d.c.onMove }}" onPointerLeave="{{ d.c.onLeave }}" style="display:block;touch-action:none;cursor:crosshair;overflow:visible"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{{ d.lc }}" stop-opacity=".2"></stop><stop offset="1" stop-color="{{ d.lc }}" stop-opacity="0"></stop></linearGradient></defs><line x1="0" x2="354" y1="{{ d.c.y0 }}" y2="{{ d.c.y0 }}" stroke="var(--mut,#5E6862)" stroke-opacity=".4" stroke-dasharray="2 4"></line><polygon points="{{ d.c.area }}" fill="url(#dg)"></polygon><polyline points="{{ d.c.line }}" fill="none" stroke="{{ d.lc }}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><sc-if value="{{ d.c.on }}" hint-placeholder-val="{{ false }}"><line x1="{{ d.c.x }}" x2="{{ d.c.x }}" y1="0" y2="180" stroke="var(--mut,#5E6862)" stroke-opacity=".5" stroke-dasharray="3 3"></line><circle cx="{{ d.c.x }}" cy="{{ d.c.y }}" r="4.5" fill="{{ d.lc }}" stroke="var(--bg,#F5F3EE)" stroke-width="2"></circle></sc-if></svg>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft,#EFECE5);border-radius:12px;padding:4px"><sc-for list="{{ d.tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="border:0;border-radius:9px;height:34px;font-size:13px;font-weight:600;cursor:pointer;background:{{ t.bg }};color:{{ t.color }}">{{ t.k }}</button></sc-for></div>
+</div>
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:600">Ma position</span><span style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:var(--mut,#5E6862)">{{ d.weight }}</span><button onClick="{{ d.editPos }}" style="height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line,#E4E1D8);background:transparent;color:var(--accent,#0F5B3E);font-size:13px;font-weight:600;cursor:pointer">Modifier</button></span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;font-variant-numeric:tabular-nums">
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--mut,#5E6862)">Quantité</span><span style="font-size:16px;font-weight:600">{{ d.qty }}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--mut,#5E6862)">PRU</span><span style="font-size:16px;font-weight:600">{{ d.pru }}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--mut,#5E6862)">Valeur actuelle</span><span style="font-size:16px;font-weight:600">{{ d.val }}</span></div>
+<div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--mut,#5E6862)">Coût d’acquisition</span><span style="font-size:16px;font-weight:600">{{ d.cost }}</span></div>
+</div>
+<div style="border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:{{ d.plBg }};color:{{ d.plC }};font-variant-numeric:tabular-nums"><span style="font-size:13px;font-weight:500">Plus-value latente</span><span style="font-size:16px;font-weight:700">{{ d.pl }}</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ d.alerts }}" as="a" hint-placeholder-count="0"><div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut,#5E6862)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path></svg><span style="flex:1">{{ a.desc }}</span><span style="font-weight:600;color:{{ a.stC }}">{{ a.st }}</span></div></sc-for>
+<button onClick="{{ d.openSheet }}" style="height:52px;border-radius:26px;border:0;background:var(--accent,#0F5B3E);color:var(--bg,#F5F3EE);font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:4px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg>Créer une alerte</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.market }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Marché" style="display:flex;flex-direction:column;padding:8px 20px 24px;gap:20px">
+<span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Marché</span>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:var(--mut,#5E6862)">MASI · {{ m.caption }}</span><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:34px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums">{{ m.val }}</span><span style="font-size:14px;font-weight:600;color:{{ m.cc }};font-variant-numeric:tabular-nums">{{ m.chg }}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:12px"><svg viewBox="0 0 354 150" width="100%" height="150" preserveAspectRatio="none" onPointerMove="{{ m.c.onMove }}" onPointerLeave="{{ m.c.onLeave }}" style="display:block;touch-action:none;cursor:crosshair;overflow:visible"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E6FA8" stop-opacity=".2"></stop><stop offset="1" stop-color="#3E6FA8" stop-opacity="0"></stop></linearGradient></defs><polygon points="{{ m.c.area }}" fill="url(#mg)"></polygon><polyline points="{{ m.c.line }}" fill="none" stroke="#3E6FA8" stroke-width="2" stroke-linejoin="round"></polyline><sc-if value="{{ m.c.on }}" hint-placeholder-val="{{ false }}"><line x1="{{ m.c.x }}" x2="{{ m.c.x }}" y1="0" y2="150" stroke="var(--mut,#5E6862)" stroke-opacity=".5" stroke-dasharray="3 3"></line><circle cx="{{ m.c.x }}" cy="{{ m.c.y }}" r="4.5" fill="#3E6FA8" stroke="var(--bg,#F5F3EE)" stroke-width="2"></circle></sc-if></svg>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--soft,#EFECE5);border-radius:12px;padding:4px"><sc-for list="{{ m.tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.onClick }}" style="border:0;border-radius:9px;height:34px;font-size:13px;font-weight:600;cursor:pointer;background:{{ t.bg }};color:{{ t.color }}">{{ t.k }}</button></sc-for></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums"><span style="font-size:12px;color:var(--mut,#5E6862)">Hausses / baisses</span><span style="font-size:16px;font-weight:600">{{ m.breadth }}</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ m.breadthSub }}</span></div>
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums"><span style="font-size:12px;color:var(--mut,#5E6862)">Volume du jour</span><span style="font-size:16px;font-weight:600">{{ m.vol }}</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ m.volSub }}</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft,#EFECE5);border-radius:12px;padding:4px"><button onClick="{{ m.up.onClick }}" style="border:0;border-radius:9px;height:36px;font-size:13px;font-weight:600;cursor:pointer;background:{{ m.up.bg }};color:{{ m.up.color }}">Plus fortes hausses</button><button onClick="{{ m.down.onClick }}" style="border:0;border-radius:9px;height:36px;font-size:13px;font-weight:600;cursor:pointer;background:{{ m.down.bg }};color:{{ m.down.color }}">Plus fortes baisses</button></div>
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:18px;display:flex;flex-direction:column">
+<sc-for list="{{ m.movers }}" as="r" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:{{ r.bt }}"><span style="width:44px;font-size:13px;font-weight:700">{{ r.t }}</span><span style="flex:1;font-size:13px;color:var(--mut,#5E6862);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.n }}</span><span style="font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.p }}</span><span style="width:68px;text-align:right;font-size:13px;font-weight:600;color:{{ r.cc }};font-variant-numeric:tabular-nums">{{ r.c }}</span></div></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.watch }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Suivi" style="display:flex;flex-direction:column;padding:8px 20px 24px;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Liste de suivi</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ feed.short }}</span></div>
+<sc-for list="{{ w }}" as="r" hint-placeholder-count="3">
+<div onClick="{{ r.onClick }}" style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px;cursor:pointer">
+<div style="display:flex;align-items:center;gap:12px"><div style="width:42px;height:42px;border-radius:12px;background:{{ r.color }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.t }}</div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ r.name }}</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ r.sector }}</span></div><button onClick="{{ r.toggleStar }}" aria-label="Suivi" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;margin:-8px -6px -8px 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="{{ r.starFill }}" stroke="{{ r.starStroke }}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></button></div>
+<div style="display:flex;align-items:flex-end;gap:12px"><div style="display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums"><span style="font-size:22px;font-weight:600;letter-spacing:-.02em;color:{{ r.pcol }};transition:color .4s">{{ r.price }}</span><span style="align-self:flex-start;background:{{ r.bg }};color:{{ r.cc }};font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px">{{ r.day }}</span></div><svg viewBox="0 0 180 44" width="100%" height="44" preserveAspectRatio="none" style="flex:1"><polyline points="{{ r.spark }}" fill="none" stroke="{{ r.cc }}" stroke-width="1.8" stroke-linejoin="round"></polyline></svg></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.div }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Dividendes" style="display:flex;flex-direction:column;padding:8px 20px 24px;gap:20px">
+<span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Dividendes</span>
+<div style="background:var(--gold,#FBF3DC);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;font-variant-numeric:tabular-nums">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:var(--goldink,#7A5A06)">Estimés pour 2027</span><span style="font-size:32px;font-weight:600;letter-spacing:-.03em">{{ dv.est }} <span style="font-size:14px;font-weight:500">MAD</span></span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--goldink,#7A5A06)">Rendement sur coût</span><span style="font-size:15px;font-weight:600">{{ dv.yoc }}</span></div><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:var(--goldink,#7A5A06)">Perçus en 2026</span><span style="font-size:15px;font-weight:600">{{ dv.rec }} MAD</span></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:16px;font-weight:600">À venir · estimations</span>
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:18px;display:flex;flex-direction:column"><sc-for list="{{ dv.next }}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:{{ r.bt }}"><div style="width:42px;height:42px;border-radius:12px;background:{{ r.color }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.t }}</div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ r.date }}</span><span style="font-size:12px;color:var(--mut,#5E6862);font-variant-numeric:tabular-nums">{{ r.info }}</span></div><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">{{ r.amt }}</span></div></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:16px;font-weight:600">Perçus en 2026</span>
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:18px;display:flex;flex-direction:column"><sc-for list="{{ dv.past }}" as="r" hint-placeholder-count="3"><div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:{{ r.bt }}"><div style="width:42px;height:42px;border-radius:12px;background:{{ r.color }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.t }}</div><div style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">{{ r.date }}</span><span style="font-size:12px;color:var(--mut,#5E6862);font-variant-numeric:tabular-nums">{{ r.info }}</span></div><span style="font-size:15px;font-weight:600;color:var(--gain,#0E6B41);font-variant-numeric:tabular-nums">{{ r.amt }}</span></div></sc-for></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ v.alerts }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Alertes" style="display:flex;flex-direction:column;padding:8px 20px 100px;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:700;letter-spacing:-.01em">Alertes</span><span style="font-size:12px;color:var(--mut,#5E6862)">{{ al.count }}</span></div>
+<sc-for list="{{ al.rows }}" as="a" hint-placeholder-count="4">
+<div style="background:var(--card,#fff);border:1px solid var(--line,#E4E1D8);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;opacity:{{ a.op }}"><div style="width:42px;height:42px;border-radius:12px;background:{{ a.color }};color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">{{ a.t }}</div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-size:15px;font-weight:600">{{ a.desc }}</span><span style="font-size:12px;color:var(--mut,#5E6862);font-variant-numeric:tabular-nums">{{ a.sub }}</span></div><button onClick="{{ a.toggle }}" role="switch" aria-label="Activer" style="width:52px;height:32px;border-radius:16px;border:2px solid {{ a.tb }};background:{{ a.track }};position:relative;cursor:pointer;flex:none;padding:0"><span style="position:absolute;top:50%;left:{{ a.kx }};width:{{ a.ks }};height:{{ a.ks }};border-radius:50%;background:{{ a.knob }};transform:translateY(-50%);transition:left .15s"></span></button></div>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+
+<sc-if value="{{ v.fab }}" hint-placeholder-val="{{ false }}"><button onClick="{{ openSheet }}" style="position:absolute;right:18px;bottom:112px;height:56px;padding:0 20px;border-radius:18px;border:0;background:var(--accent,#0F5B3E);color:var(--bg,#F5F3EE);font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;box-shadow:0 8px 20px -6px rgba(0,0,0,.35);cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle alerte</button></sc-if>
+
+<sc-if value="{{ v.nav }}" hint-placeholder-val="{{ true }}">
+<div style="flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:10px 2px 4px;background:var(--nav,#fff);border-top:1px solid var(--line,#E4E1D8)">
+<button onClick="{{ goHome }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0"><div style="width:56px;height:30px;border-radius:15px;background:{{ nav.home.bg }};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ nav.home.c }}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v9h9A9 9 0 1 1 12 3z"></path><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"></path></svg></div><span style="font-size:11px;font-weight:{{ nav.home.fw }};color:{{ nav.home.c }}">Portefeuille</span></button>
+<button onClick="{{ goMarket }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0"><div style="width:56px;height:30px;border-radius:15px;background:{{ nav.market.bg }};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ nav.market.c }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></div><span style="font-size:11px;font-weight:{{ nav.market.fw }};color:{{ nav.market.c }}">Marché</span></button>
+<button onClick="{{ goWatch }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0"><div style="width:56px;height:30px;border-radius:15px;background:{{ nav.watch.bg }};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ nav.watch.c }}" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></div><span style="font-size:11px;font-weight:{{ nav.watch.fw }};color:{{ nav.watch.c }}">Suivi</span></button>
+<button onClick="{{ goDiv }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0"><div style="width:56px;height:30px;border-radius:15px;background:{{ nav.div.bg }};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ nav.div.c }}" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M14.5 9.5H11a1.75 1.75 0 0 0 0 3.5h2a1.75 1.75 0 0 1 0 3.5H9.5M12 7.5V9M12 16.5V18"></path></svg></div><span style="font-size:11px;font-weight:{{ nav.div.fw }};color:{{ nav.div.c }}">Dividendes</span></button>
+<button onClick="{{ goAlerts }}" style="border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:0"><div style="position:relative;width:56px;height:30px;border-radius:15px;background:{{ nav.alerts.bg }};display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{ nav.alerts.c }}" stroke-width="1.8" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20.5a2 2 0 0 0 4 0"></path></svg><span style="position:absolute;top:0;right:10px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#B23A27;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ nav.badge }}</span></div><span style="font-size:11px;font-weight:{{ nav.alerts.fw }};color:{{ nav.alerts.c }}">Alertes</span></button>
+</div>
+</sc-if>
+<div style="flex:none;height:env(safe-area-inset-bottom,0px);background:{{ gestureBg }}"></div>
+
+<sc-if value="{{ toast.on }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:16px;right:16px;bottom:{{ toast.bottom }};background:#1E2622;color:#F1F4F2;border-radius:10px;padding:14px 16px;font-size:14px;box-shadow:0 8px 24px -8px rgba(0,0,0,.4);animation:toastIn .2s ease-out;z-index:30">{{ toast.text }}</div></sc-if>
+
+<sc-if value="{{ sh.open }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end">
+<div onClick="{{ sh.close }}" style="position:absolute;inset:0;background:rgba(0,0,0,.42);animation:fadeIn .2s"></div>
+<div style="position:relative;background:var(--card,#fff);border-radius:28px 28px 0 0;padding:10px 20px 34px;display:flex;flex-direction:column;gap:18px;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--line,#E4E1D8);align-self:center"></div>
+<span style="font-size:20px;font-weight:700">Nouvelle alerte</span>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut,#5E6862)">Valeur</span><div style="display:flex;gap:8px"><sc-for list="{{ sh.chips }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.onClick }}" style="height:40px;padding:0 16px;border-radius:12px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.color }};font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;cursor:pointer"><span style="width:8px;height:8px;border-radius:2px;background:{{ c.dot }}"></span>{{ c.t }}</button></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut,#5E6862)">Déclencheur</span><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><sc-for list="{{ sh.types }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="height:44px;border-radius:12px;border:1px solid {{ c.bd }};background:{{ c.bg }};color:{{ c.color }};font-size:14px;font-weight:600;cursor:pointer">{{ c.l }}</button></sc-for></div></div>
+<sc-if value="{{ sh.showVal }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut,#5E6862)">{{ sh.valLabel }}</span><div style="display:flex;align-items:center;height:52px;border-radius:12px;border:2px solid {{ sh.bd }};padding:0 14px;gap:8px"><input value="{{ sh.val }}" onChange="{{ sh.onVal }}" inputMode="decimal" placeholder="{{ sh.ph }}" style="flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink,#15201B);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums"></input><span style="font-size:14px;color:var(--mut,#5E6862)">{{ sh.suffix }}</span></div><span style="font-size:12px;color:{{ sh.helpC }}">{{ sh.help }}</span></div></sc-if>
+<sc-if value="{{ sh.isDiv }}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:var(--mut,#5E6862)">Vous serez notifié la veille de la date de détachement annoncée.</span></sc-if>
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><button onClick="{{ sh.close }}" style="height:52px;border-radius:26px;border:1px solid var(--line,#E4E1D8);background:transparent;color:var(--ink,#15201B);font-size:15px;font-weight:600;cursor:pointer">Annuler</button><button onClick="{{ sh.create }}" style="height:52px;border-radius:26px;border:0;background:var(--accent,#0F5B3E);color:var(--bg,#F5F3EE);font-size:15px;font-weight:600;cursor:pointer">Créer l’alerte</button></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ ps.open }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end">
+<div onClick="{{ ps.close }}" style="position:absolute;inset:0;background:rgba(0,0,0,.42);animation:fadeIn .2s"></div>
+<div style="position:relative;background:var(--card,#fff);border-radius:28px 28px 0 0;padding:10px 20px calc(34px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;animation:sheetUp .28s cubic-bezier(.2,.8,.2,1)">
+<div style="width:36px;height:4px;border-radius:2px;background:var(--line,#E4E1D8);align-self:center"></div>
+<span style="font-size:20px;font-weight:700">Ma position · {{ ps.t }}</span>
+<label style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut,#5E6862)">Quantité détenue</span><input value="{{ ps.qty }}" onChange="{{ ps.onQty }}" inputMode="numeric" style="height:52px;border-radius:12px;border:2px solid var(--line,#E4E1D8);padding:0 14px;background:transparent;color:var(--ink,#15201B);font-size:18px;font-weight:600"></input></label>
+<label style="display:flex;flex-direction:column;gap:8px"><span style="font-size:13px;font-weight:600;color:var(--mut,#5E6862)">Prix de revient unitaire (MAD)</span><input value="{{ ps.pru }}" onChange="{{ ps.onPru }}" inputMode="decimal" style="height:52px;border-radius:12px;border:2px solid var(--line,#E4E1D8);padding:0 14px;background:transparent;color:var(--ink,#15201B);font-size:18px;font-weight:600"></input></label>
+<span style="font-size:12px;color:{{ ps.helpC }}">{{ ps.help }}</span>
+<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><button onClick="{{ ps.close }}" style="height:52px;border-radius:26px;border:1px solid var(--line,#E4E1D8);background:transparent;color:var(--ink,#15201B);font-size:15px;font-weight:600;cursor:pointer">Annuler</button><button onClick="{{ ps.save }}" style="height:52px;border-radius:26px;border:0;background:var(--accent,#0F5B3E);color:var(--bg,#F5F3EE);font-size:15px;font-weight:600;cursor:pointer">Enregistrer</button></div>
+</div>
+</div>
+</sc-if>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;feedUrl&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;https://aelhajir65.github.io/actions-aziz/cours.json&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Données en direct&quot;},&quot;refreshSec&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:30,&quot;min&quot;:5,&quot;max&quot;:300,&quot;unit&quot;:&quot;s&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Données en direct&quot;},&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Clair&quot;,&quot;Sombre&quot;],&quot;default&quot;:&quot;Clair&quot;,&quot;tsType&quot;:&quot;'Clair'|'Sombre'&quot;},&quot;hideAmounts&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;}}">
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  scrollRef = React.createRef();
+  S = {
+    AKT: { name: 'Akdital', sector: 'Santé', color: '#0F5B3E', price: 1036, qty: 0, pru: 0, perf: { '1J': 0.97, '1S': 2.9, '1M': 6.1, '3M': 11.8 }, div: { next: 12, nextDate: 'Juin 2027', last: 10, lastDate: 'Payé le 14 juil. 2026' } },
+    CMG: { name: 'CMGP Group', sector: 'Agriculture', color: '#C9920F', price: 254, qty: 0, pru: 0, perf: { '1J': -0.39, '1S': 1.1, '1M': 4.6, '3M': 12.2 }, div: { next: 4.5, nextDate: 'Juil. 2027', last: 4, lastDate: 'Payé le 22 juil. 2026' } },
+    CFG: { name: 'CFG Bank', sector: 'Banques', color: '#3E6FA8', price: 188.3, qty: 0, pru: 0, perf: { '1J': 0, '1S': 1.2, '1M': 3.4, '3M': 7.9 }, div: { next: 3, nextDate: 'Juin 2027', last: 2.5, lastDate: 'Payé le 26 juin 2026' } }
+  };
+  PER = ['1J', '1S', '1M', '3M'];
+  PL = { '1J': 'Aujourd’hui', '1S': '1 semaine', '1M': '1 mois', '3M': '3 mois' };
+  N = { '1J': 30, '1S': 35, '1M': 22, '3M': 64 };
+  VOL = { '1J': .003, '1S': .006, '1M': .012, '3M': .014 };
+  MASIP = { '1J': .42, '1S': 1.1, '1M': 2.3, '3M': 4.8 };
+  TYPES = [{ k: 'haut', l: 'Seuil haut' }, { k: 'bas', l: 'Seuil bas' }, { k: 'var', l: 'Variation du jour' }, { k: 'div', l: 'Dividende' }];
+  MOV = {
+    up: [['SID', 'Sonasid', '1 845,00', '+4,82 %'], ['MSA', 'Marsa Maroc', '612,30', '+3,10 %'], ['AKT', 'Akdital', '1 112,00', '+1,24 %'], ['IAM', 'Maroc Telecom', '98,45', '+0,97 %']],
+    down: [['TQM', 'Taqa Morocco', '1 236,00', '−2,35 %'], ['LHM', 'LafargeHolcim Maroc', '1 980,00', '−1,48 %'], ['ATW', 'Attijariwafa Bank', '702,10', '−0,71 %'], ['CFG', 'CFG Bank', '196,50', '−0,56 %']]
+  };
+  TH = {
+    light: { bg: '#F5F3EE', card: '#FFFFFF', ink: '#15201B', mut: '#5E6862', line: '#E4E1D8', soft: '#EFECE5', gain: '#0E6B41', loss: '#B23A27', gainbg: '#DCEFE3', lossbg: '#F6DDD6', hero: '#0F5B3E', gold: '#FBF3DC', goldink: '#7A5A06', nav: '#FFFFFF', accent: '#0F5B3E', accentbg: '#DCEFE3' },
+    dark: { bg: '#0E1411', card: '#171F1B', ink: '#EDF1EE', mut: '#9AA59F', line: '#28312C', soft: '#1F2823', gain: '#5BD08F', loss: '#F08A74', gainbg: '#173527', lossbg: '#3A1F19', hero: '#12402E', gold: '#2E2612', goldink: '#E2B84B', nav: '#141B17', accent: '#7FD3A4', accentbg: '#1D3A2B' }
+  };
+  state = {
+    tab: 'home', detail: null, period: '1M', dPeriod: '1M', mPeriod: '1M', scrub: null, mk: 'up',
+    sheet: false, form: { t: 'AKT', type: 'haut', val: '' }, err: '', toast: null,
+    dark: (this.props.theme ?? 'Clair') === 'Sombre', hide: !!this.props.hideAmounts,
+    stars: { AKT: true, CFG: true, CMG: true }, nextId: 5, pform: null, mov: null, mkt: null, flash: {}, feedState: 'sim', lastUpd: null, now: Date.now(),
+    alerts: [
+      { id: 1, t: 'AKT', type: 'haut', val: 1280, on: true },
+      { id: 2, t: 'CMG', type: 'bas', val: 350, on: true },
+      { id: 3, t: 'CFG', type: 'var', val: 3, on: true },
+      { id: 4, t: 'AKT', type: 'div', val: null, on: false }
+    ]
+  };
+  loadSaved() {
+    try {
+      const j = JSON.parse(localStorage.getItem('actionsAziz.v1') || 'null'); if (!j) return;
+      for (const t in (j.pos || {})) if (this.S[t]) { this.S[t].qty = j.pos[t].qty; this.S[t].pru = j.pos[t].pru; }
+      for (const t in (j.prices || {})) if (this.S[t]) { this.S[t].price = j.prices[t].price; this.S[t].perf['1J'] = j.prices[t].d1; }
+      const keep = {}; ['stars', 'alerts', 'nextId', 'dark', 'hide', 'mov', 'mkt', 'lastUpd', 'srcTime'].forEach(k => { if (j[k] !== undefined) keep[k] = j[k]; });
+      Object.assign(this.state, keep);
+    } catch (e) {}
+  }
+  save() {
+    try {
+      const st = this.state, pos = {}, prices = {};
+      for (const t in this.S) { pos[t] = { qty: this.S[t].qty, pru: this.S[t].pru }; prices[t] = { price: this.S[t].price, d1: this.S[t].perf['1J'] }; }
+      localStorage.setItem('actionsAziz.v1', JSON.stringify({ pos, prices, stars: st.stars, alerts: st.alerts, nextId: st.nextId, dark: st.dark, hide: st.hide, mov: st.mov, mkt: st.mkt, lastUpd: st.lastUpd, srcTime: st.srcTime }));
+    } catch (e) {}
+  }
+  componentDidMount() {
+    this.loadSaved();
+    for (const t in this.S) { const s = this.S[t]; s.ref = s.price / (1 + s.perf['1J'] / 100); }
+    this.applyTheme(); this.startFeed();
+    this._ci = setInterval(() => this.setState({ now: Date.now() }), 10000);
+  }
+  seance() {
+    const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Casablanca', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = k => (p.find(x => x.type === k) || {}).value; const mins = +g('hour') * 60 + +g('minute');
+    return !['Sat', 'Sun'].includes(g('weekday')) && mins >= 570 && mins < 930;
+  }
+  startFeed() {
+    clearInterval(this._fi);
+    const url = this.url = (this.props.feedUrl ?? 'https://aelhajir65.github.io/actions-aziz/cours.json').trim();
+    if (url) { this.fetchFeed(); this._fi = setInterval(() => this.fetchFeed(), Math.max(5, this.props.refreshSec ?? 30) * 1000); }
+    else { this.setState({ feedState: 'sim', lastUpd: Date.now() }); this._fi = setInterval(() => this.simTick(), 4000); }
+  }
+  async fetchFeed() {
+    try {
+      const res = await fetch(this.url, { cache: 'no-store' });
+      if (!res.ok) throw new Error(res.status);
+      const j = await res.json(); const src = j.stocks || j.cours || j.data || j; const map = {}, vars = {};
+      const num = v => parseFloat(String(v).replace(/\s|\u202f/g, '').replace(',', '.'));
+      for (const t in this.S) {
+        let v = Array.isArray(src) ? src.find(x => (x.ticker || x.symbol || x.code) === t || (t === 'AKT' && x.ticker === 'ATK')) : (src[t] ?? (t === 'AKT' ? src.ATK : undefined));
+        if (v && typeof v === 'object') { if (v.variation != null && isFinite(num(v.variation))) vars[t] = num(v.variation); v = v.price ?? v.cours ?? v.last ?? v.dernierCours; }
+        if (v != null) { const n = num(v); if (n > 0) map[t] = n; }
+      }
+      if (!Object.keys(map).length) throw new Error('vide');
+      if (Array.isArray(src)) {
+        const tr = src.filter(x => x.variation != null && isFinite(num(x.variation)) && (x.statut == null || x.statut === 'T'));
+        const row = x => [x.symbol, x.nom || x.symbol, this.f(num(x.dernierCours ?? x.price)), this.sg(num(x.variation)) + ' %'];
+        const srt = [...tr].sort((a, b) => num(b.variation) - num(a.variation));
+        const vol = src.reduce((a, x) => a + (num(x.volume) || 0), 0);
+        this.state.mov = { up: srt.filter(x => num(x.variation) > 0).slice(0, 5).map(row), down: srt.filter(x => num(x.variation) < 0).reverse().slice(0, 5).map(row) };
+        this.state.mkt = { up: tr.filter(x => num(x.variation) > 0).length, down: tr.filter(x => num(x.variation) < 0).length, n: src.length, vol };
+      }
+      for (const t in vars) this.S[t].ref = map[t] / (1 + vars[t] / 100);
+      if (!this._seeded) {
+        this._seeded = true;
+        const r = (v, k) => Math.round(v * k / (v >= 1000 ? 10 : 1)) * (v >= 1000 ? 10 : 1);
+        this.state.alerts = this.state.alerts.map(a => a.id === 1 && map.AKT ? { ...a, val: r(map.AKT, 1.05) } : a.id === 2 && map.CMG ? { ...a, val: r(map.CMG, .95) } : a);
+      }
+      this.setState({ feedState: 'live', srcTime: j.timestamp ? new Date(j.timestamp).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null }); this.applyPrices(map, true);
+    } catch (e) { this.setState({ feedState: 'error' }); }
+  }
+  simTick() {
+    const map = {};
+    for (const t in this.S) {
+      if (Math.random() < .4) continue;
+      const s = this.S[t], np = Math.round(s.price * (1 + (Math.random() - .48) * .004) * 100) / 100;
+      map[t] = Math.min(s.ref * 1.1, Math.max(s.ref * .9, np));
+    }
+    this.applyPrices(map);
+  }
+  applyPrices(map, force) {
+    const fl = {}; let ch = false;
+    for (const t in map) {
+      const s = this.S[t]; if (!s) continue;
+      if (map[t] === s.price) { if (force) { s.perf['1J'] = (s.price / s.ref - 1) * 100; ch = true; } continue; }
+      fl[t] = map[t] > s.price ? 'up' : 'down'; s.price = map[t]; s.perf['1J'] = (s.price / s.ref - 1) * 100; ch = true;
+    }
+    if (ch) { this._s = null; this.checkAlerts(); clearTimeout(this._ft); this._ft = setTimeout(() => this.setState({ flash: {} }), 900); }
+    this.setState({ flash: ch ? fl : {}, lastUpd: Date.now() });
+  }
+  checkAlerts() {
+    const hits = [], at = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    const alerts = this.state.alerts.map(a => {
+      if (!a.on) return a; const s = this.S[a.t];
+      const hit = a.type === 'haut' ? s.price >= a.val : a.type === 'bas' ? s.price <= a.val : a.type === 'var' ? Math.abs(s.perf['1J']) >= a.val : false;
+      if (hit) { hits.push(a); return { ...a, on: false, firedAt: at }; } return a;
+    });
+    if (hits.length) { this.setState({ alerts }); this.toastMsg(`Alerte déclenchée · ${hits[0].t} · ${this.desc(hits[0])}`); }
+  }
+  componentDidUpdate(pp) {
+    if (pp.feedUrl !== this.props.feedUrl || pp.refreshSec !== this.props.refreshSec) this.startFeed();
+    if (pp.theme !== this.props.theme && this.props.theme) this.setState({ dark: this.props.theme === 'Sombre' });
+    if (pp.hideAmounts !== this.props.hideAmounts) this.setState({ hide: !!this.props.hideAmounts });
+    this.applyTheme(); this.save();
+  }
+  componentWillUnmount() { clearTimeout(this._tt); clearTimeout(this._ft); clearInterval(this._fi); clearInterval(this._ci); }
+  applyTheme() {
+    const el = this.rootRef.current; if (!el) return;
+    const t = this.state.dark ? this.TH.dark : this.TH.light;
+    for (const k in t) el.style.setProperty('--' + k, t[k]);
+  }
+  rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  gen(end, pct, n, vol, seed) {
+    const r = this.rng(seed); const a = [end];
+    for (let i = 1; i < n; i++) a.unshift(a[0] * (1 + (r() - .5) * 2 * vol));
+    const d = end / (1 + pct / 100) - a[0];
+    return a.map((v, i) => v + d * (1 - i / (n - 1)));
+  }
+  series() {
+    if (this._s) return this._s;
+    const s = { PORT: {}, MASI: {} }; let seed = 7; const ks = Object.keys(this.S);
+    ks.forEach(t => { s[t] = {}; this.PER.forEach(p => { s[t][p] = this.gen(this.S[t].price, this.S[t].perf[p], this.N[p], this.VOL[p], seed++ * 101); }); });
+    this.PER.forEach(p => {
+      s.PORT[p] = s.AKT[p].map((_, i) => ks.reduce((a, t) => a + this.S[t].qty * s[t][p][i], 0));
+      s.MASI[p] = this.gen(18254.31, this.MASIP[p], this.N[p], this.VOL[p] * .6, seed++ * 13);
+    });
+    return this._s = s;
+  }
+  f(n, d = 2) { return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  sg(n, d = 2) { return (n >= 0 ? '+' : '−') + this.f(Math.abs(n), d); }
+  m(s) { return this.state.hide ? '•••••' : s; }
+  td(n) {
+    this._td = this._td || {}; if (this._td[n]) return this._td[n];
+    const a = [], d = new Date(2026, 11, 4);
+    while (a.length < n) { const w = d.getDay(); if (w && w < 6) a.unshift(d.toLocaleDateString('fr-FR', n === 5 ? { weekday: 'short', day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' })); d.setDate(d.getDate() - 1); }
+    return this._td[n] = a;
+  }
+  lab(p, i) {
+    if (p === '1J') { const mm = 570 + Math.round(i * 300 / 29); return Math.floor(mm / 60) + ':' + String(mm % 60).padStart(2, '0'); }
+    if (p === '1S') return this.td(5)[Math.floor(i / 7)] + ' · ' + (9 + i % 7) + ':30';
+    return this.td(this.N[p])[i];
+  }
+  chart(key, arr, p, w, h) {
+    const mn = Math.min(...arr), mx = Math.max(...arr), n = arr.length, pad = 8;
+    const Y = v => +(pad + (1 - (v - mn) / (mx - mn || 1)) * (h - 2 * pad)).toFixed(1);
+    const xy = arr.map((v, i) => [+(i * w / (n - 1)).toFixed(1), Y(v)]);
+    const line = xy.map(q => q.join(',')).join(' ');
+    const sc = this.state.scrub, on = !!sc && sc.k === key, i = on ? Math.min(n - 1, sc.i) : n - 1;
+    return {
+      line, area: line + ` ${w},${h} 0,${h}`, on, x: xy[i][0], y: xy[i][1], y0: Y(arr[0]), label: on ? this.lab(p, i) : '', val: arr[i], first: arr[0],
+      onMove: e => { const r = e.currentTarget.getBoundingClientRect(); const ii = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1)))); const c = this.state.scrub; if (!c || c.k !== key || c.i !== ii) this.setState({ scrub: { k: key, i: ii } }); },
+      onLeave: () => this.setState({ scrub: null })
+    };
+  }
+  spark(arr, w, h) {
+    const mn = Math.min(...arr), mx = Math.max(...arr), n = arr.length;
+    return arr.map((v, i) => (i * w / (n - 1)).toFixed(1) + ',' + (3 + (1 - (v - mn) / (mx - mn || 1)) * (h - 6)).toFixed(1)).join(' ');
+  }
+  tabs(cur, key, on, off) {
+    return this.PER.map(k => ({ k, bg: k === cur ? on[0] : 'transparent', color: k === cur ? on[1] : off, onClick: () => this.setState({ [key]: k, scrub: null }) }));
+  }
+  go(tab) { this.setState({ tab, detail: null, scrub: null }); if (this.scrollRef.current) this.scrollRef.current.scrollTop = 0; }
+  open(t) { this.setState({ detail: t, dPeriod: '1M', scrub: null }); if (this.scrollRef.current) this.scrollRef.current.scrollTop = 0; }
+  toastMsg(text) { clearTimeout(this._tt); this.setState({ toast: text }); this._tt = setTimeout(() => this.setState({ toast: null }), 2600); }
+  star(t) { const on = !this.state.stars[t]; this.setState(s => ({ stars: { ...s.stars, [t]: on } })); this.toastMsg(on ? `${t} ajouté à la liste de suivi` : `${t} retiré de la liste de suivi`); }
+  desc(a) {
+    const f = this.f.bind(this);
+    return a.type === 'haut' ? `Cours ≥ ${f(a.val)} MAD` : a.type === 'bas' ? `Cours ≤ ${f(a.val)} MAD` : a.type === 'var' ? `Variation du jour ≥ ±${f(a.val, 1)} %` : 'Détachement de dividende';
+  }
+  openSheet(t) { this.setState(s => ({ sheet: true, err: '', form: { t: t || s.detail || 'AKT', type: 'haut', val: '' } })); }
+  create() {
+    const { form } = this.state, s = this.S[form.t];
+    let v = null;
+    if (form.type !== 'div') {
+      v = parseFloat(String(form.val).replace(/\s|\u202f/g, '').replace(',', '.'));
+      if (!v || v <= 0) return this.setState({ err: 'Saisissez une valeur valide.' });
+      if (form.type === 'haut' && v <= s.price) return this.setState({ err: `Le seuil haut doit dépasser le cours actuel (${this.f(s.price)} MAD).` });
+      if (form.type === 'bas' && v >= s.price) return this.setState({ err: `Le seuil bas doit être inférieur au cours actuel (${this.f(s.price)} MAD).` });
+      if (form.type === 'var' && v > 10) return this.setState({ err: 'La variation maximale autorisée en séance est de 10 %.' });
+    }
+    const a = { id: this.state.nextId, t: form.t, type: form.type, val: v, on: true };
+    this.setState(st => ({ alerts: [a, ...st.alerts], nextId: st.nextId + 1, sheet: false }));
+    this.toastMsg(`Alerte créée · ${form.t} · ${this.desc(a)}`);
+  }
+  renderVals() {
+    const st = this.state, S = this.S, ks = Object.keys(S), ser = this.series(), f = this.f.bind(this), sg = this.sg.bind(this), m = this.m.bind(this);
+    const G = 'var(--gain,#0E6B41)', L = 'var(--loss,#B23A27)', GB = 'var(--gainbg,#DCEFE3)', LB = 'var(--lossbg,#F6DDD6)';
+    const pc = (a, b) => b ? a / b * 100 : 0;
+    const tot = ks.reduce((a, t) => a + S[t].qty * S[t].price, 0), cost = ks.reduce((a, t) => a + S[t].qty * S[t].pru, 0), pnl = tot - cost;
+    const prev = ks.reduce((a, t) => a + S[t].qty * S[t].price / (1 + S[t].perf['1J'] / 100), 0), day = tot - prev;
+    const isHome = !st.detail && st.tab === 'home';
+    const fc = (t, base) => st.flash[t] === 'up' ? G : st.flash[t] === 'down' ? L : base;
+    const tm = st.lastUpd ? new Date(st.lastUpd).toLocaleTimeString('fr-FR') : '—', open = this.seance();
+    const stm = st.srcTime || tm;
+    const feed = st.feedState === 'live' ? { dot: '#9FE0B8', label: `Cours du ${stm} · ${open ? 'séance ouverte' : 'marché fermé'}`, short: `Bourse de Casablanca · ${stm}` }
+      : st.feedState === 'error' ? { dot: '#F08A74', label: `Hors ligne · derniers cours connus${st.srcTime ? ' (' + st.srcTime + ')' : ''}`, short: 'Hors ligne · derniers cours connus' }
+      : { dot: '#F2C14E', label: `Simulation · ${open ? 'séance ouverte' : 'marché fermé'} · ${tm}`, short: `Simulation · ${tm}` };
+    const hc = this.chart('home', ser.PORT[st.period], st.period, 350, 110);
+    const hch = hc.val - hc.first;
+    hc.caption = hc.on ? `${hc.label} · ${m(f(hc.val))} MAD (simulé)` : `${this.PL[st.period]} · courbe simulée`;
+    const [ti, tdc] = f(tot).split(',');
+    const h = {
+      totInt: m(ti), totDec: st.hide ? '' : ',' + tdc, pnl: m(sg(pnl)), pnlPct: sg(pc(pnl, cost)) + ' %', day: m(sg(day)), dayPct: sg(pc(day, prev)) + ' %', masiDay: sg(this.MASIP['1J']) + ' %', pnlC: pnl >= 0 ? '#9FE0B8' : '#FFB4A3', dayC: day >= 0 ? '#9FE0B8' : '#FFB4A3', masiC: this.MASIP['1J'] >= 0 ? '#9FE0B8' : '#FFB4A3',
+      cost: m(f(cost)), c: hc, tabs: this.tabs(st.period, 'period', ['rgba(255,255,255,.95)', '#0F5B3E'], 'rgba(255,255,255,.8)'),
+      alloc: ks.map(t => { const w = pc(S[t].qty * S[t].price, tot); return { t, w: w.toFixed(1), color: S[t].color, pct: f(w, 1) + ' %' }; }),
+      rows: ks.map(t => { const s = S[t], pl = s.qty * (s.price - s.pru), pp = (s.pru ? (s.price / s.pru - 1) * 100 : 0); return { t, name: s.name, color: s.color, sub: `${s.qty} × PRU ${f(s.pru)}`, val: m(f(s.qty * s.price)), vc: fc(t, 'inherit'), pnl: `${sg(pp)} %`, pc: pl >= 0 ? G : L, spark: this.spark(ser[t]['1M'], 64, 28), onClick: () => this.open(t) }; }),
+      empty: cost === 0,
+      nextDiv: m('≈ ' + f(S.AKT.div.next * S.AKT.qty, 0) + ' MAD')
+    };
+    let d = {};
+    if (st.detail) {
+      const t = st.detail, s = S[t], dc = this.chart('det', ser[t][st.dPeriod], st.dPeriod, 354, 180);
+      const ch = dc.val - dc.first, chp = ch / dc.first * 100, up = ch >= 0, pl = s.qty * (s.price - s.pru);
+      d = {
+        t, name: s.name, sector: s.sector, price: f(dc.val), pcol: dc.on ? 'inherit' : fc(t, 'inherit'), c: dc, lc: up ? (st.dark ? '#5BD08F' : '#13804F') : (st.dark ? '#F08A74' : '#B23A27'),
+        chg: `${sg(ch)} (${sg(chp)} %)`, chgLabel: (dc.on ? dc.label : this.PL[st.dPeriod]) + ' · courbe simulée', chgBg: up ? GB : LB, chgC: up ? G : L,
+        tabs: this.tabs(st.dPeriod, 'dPeriod', ['var(--ink,#15201B)', 'var(--bg,#F5F3EE)'], 'var(--mut,#5E6862)'),
+        qty: f(s.qty, 0), pru: f(s.pru) + ' MAD', val: m(f(s.qty * s.price) + ' MAD'), cost: m(f(s.qty * s.pru) + ' MAD'),
+        pl: m(sg(pl)) + ' MAD · ' + sg((s.pru ? (s.price / s.pru - 1) * 100 : 0)) + ' %', plBg: pl >= 0 ? GB : LB, plC: pl >= 0 ? G : L,
+        weight: f(pc(s.qty * s.price, tot), 1) + ' %',
+        starFill: st.stars[t] ? '#D9A21B' : 'none', starStroke: st.stars[t] ? '#D9A21B' : 'var(--mut,#5E6862)', toggleStar: () => this.star(t),
+        alerts: st.alerts.filter(a => a.t === t).map(a => ({ desc: this.desc(a), st: a.on ? 'Active' : 'En pause', stC: a.on ? G : 'var(--mut,#5E6862)' })),
+        openSheet: () => this.openSheet(t),
+        editPos: () => this.setState({ pform: { t, qty: String(s.qty), pru: String(s.pru).replace('.', ','), err: '' } })
+      };
+    }
+    const mc = this.chart('mkt', ser.MASI[st.mPeriod], st.mPeriod, 354, 150), mch = mc.val - mc.first;
+    const seg = k => ({ bg: st.mk === k ? 'var(--card,#fff)' : 'transparent', color: st.mk === k ? 'var(--ink,#15201B)' : 'var(--mut,#5E6862)', onClick: () => this.setState({ mk: k }) });
+    const mk = {
+      c: mc, val: f(mc.val), chg: `${sg(mch)} (${sg(mch / mc.first * 100)} %)`, cc: mch >= 0 ? G : L, caption: (mc.on ? mc.label : this.PL[st.mPeriod]) + ' · indicatif, simulé',
+      tabs: this.tabs(st.mPeriod, 'mPeriod', ['var(--ink,#15201B)', 'var(--bg,#F5F3EE)'], 'var(--mut,#5E6862)'), up: seg('up'), down: seg('down'),
+      breadth: st.mkt ? `${st.mkt.up} / ${st.mkt.down}` : '—', breadthSub: st.mkt ? `sur ${st.mkt.n} valeurs` : 'en attente du flux',
+      vol: st.mkt ? f(st.mkt.vol / 1e6, 1) + ' M MAD' : '—', volSub: st.srcTime || 'en attente du flux',
+      movers: ((st.mov && st.mov[st.mk].length) ? st.mov[st.mk] : this.MOV[st.mk]).map((r, i) => ({ t: r[0], n: r[1], p: S[r[0]] ? f(S[r[0]].price) : r[2], c: S[r[0]] ? sg(S[r[0]].perf['1J']) + ' %' : r[3], cc: st.mk === 'up' ? G : L, bt: i ? '1px solid var(--line,#E4E1D8)' : '0' }))
+    };
+    const w = ks.filter(t => st.stars[t]).map(t => { const s = S[t], up = s.perf['1J'] >= 0; return { t, name: s.name, sector: s.sector, color: s.color, price: f(s.price), pcol: fc(t, 'inherit'), day: sg(s.perf['1J']) + ' %', bg: up ? GB : LB, cc: up ? G : L, spark: this.spark(ser[t]['1J'], 180, 44), starFill: '#D9A21B', starStroke: '#D9A21B', toggleStar: e => { e.stopPropagation(); this.star(t); }, onClick: () => this.open(t) }; });
+    const est = ks.reduce((a, t) => a + S[t].div.next * S[t].qty, 0), rec = ks.reduce((a, t) => a + S[t].div.last * S[t].qty, 0);
+    const dv = {
+      est: m(f(est)), rec: m(f(rec)), yoc: f(pc(est, cost)) + ' %',
+      next: ks.map((t, i) => ({ t, color: S[t].color, date: S[t].div.nextDate, info: `${f(S[t].div.next)} MAD × ${S[t].qty}`, amt: m(f(S[t].div.next * S[t].qty)), bt: i ? '1px solid var(--line,#E4E1D8)' : '0' })),
+      past: ks.map((t, i) => ({ t, color: S[t].color, date: S[t].div.lastDate, info: `${f(S[t].div.last)} MAD × ${S[t].qty}`, amt: m('+' + f(S[t].div.last * S[t].qty)), bt: i ? '1px solid var(--line,#E4E1D8)' : '0' }))
+    };
+    const active = st.alerts.filter(a => a.on).length;
+    const al = {
+      count: `${active} active${active > 1 ? 's' : ''} sur ${st.alerts.length}`,
+      rows: st.alerts.map(a => {
+        const s = S[a.t]; let sub = 'Notification la veille du détachement';
+        if (a.type === 'haut' || a.type === 'bas') sub = `Cours actuel ${f(s.price)} · écart ${f(Math.abs(a.val - s.price) / s.price * 100)} %`;
+        if (a.type === 'var') sub = `Aujourd’hui ${sg(s.perf['1J'])} %`;
+        if (a.firedAt) sub = `Déclenchée à ${a.firedAt} · cours ${f(s.price)}`;
+        return { t: a.t, color: s.color, desc: this.desc(a), sub, op: a.on ? 1 : .6,
+          track: a.on ? 'var(--accent,#0F5B3E)' : 'transparent', tb: a.on ? 'var(--accent,#0F5B3E)' : 'var(--mut,#5E6862)', knob: a.on ? 'var(--card,#fff)' : 'var(--mut,#5E6862)', kx: a.on ? '24px' : '6px', ks: a.on ? '22px' : '16px',
+          toggle: () => this.setState(x => ({ alerts: x.alerts.map(y => y.id === a.id ? { ...y, on: !y.on } : y) })) };
+      })
+    };
+    const fm = st.form, fs = S[fm.t];
+    const pick = (on) => on ? { bd: 'var(--accent,#0F5B3E)', bg: 'var(--accentbg,#DCEFE3)', color: 'var(--ink,#15201B)' } : { bd: 'var(--line,#E4E1D8)', bg: 'transparent', color: 'var(--mut,#5E6862)' };
+    const sh = {
+      open: st.sheet, close: () => this.setState({ sheet: false }), create: () => this.create(),
+      chips: ks.map(t => ({ t, dot: S[t].color, ...pick(fm.t === t), onClick: () => this.setState(x => ({ form: { ...x.form, t }, err: '' })) })),
+      types: this.TYPES.map(o => ({ l: o.l, ...pick(fm.type === o.k), onClick: () => this.setState(x => ({ form: { ...x.form, type: o.k, val: '' }, err: '' })) })),
+      showVal: fm.type !== 'div', isDiv: fm.type === 'div', val: fm.val,
+      onVal: e => this.setState({ form: { ...st.form, val: e.target.value }, err: '' }),
+      valLabel: fm.type === 'var' ? 'Seuil de variation' : 'Prix de déclenchement', suffix: fm.type === 'var' ? '%' : 'MAD',
+      ph: fm.type === 'var' ? '3' : fm.type === 'haut' ? f(fs.price * 1.05) : f(fs.price * .95),
+      help: st.err || (fm.type === 'var' ? `Variation ${fm.t} aujourd’hui : ${sg(fs.perf['1J'])} %` : `Cours actuel ${fm.t} : ${f(fs.price)} MAD`),
+      helpC: st.err ? L : 'var(--mut,#5E6862)', bd: st.err ? L : 'var(--line,#E4E1D8)'
+    };
+    const pf = st.pform;
+    const ps = {
+      open: !!pf, t: pf ? pf.t : '', qty: pf ? pf.qty : '', pru: pf ? pf.pru : '',
+      onQty: e => this.setState({ pform: { ...this.state.pform, qty: e.target.value, err: '' } }),
+      onPru: e => this.setState({ pform: { ...this.state.pform, pru: e.target.value, err: '' } }),
+      close: () => this.setState({ pform: null }),
+      save: () => {
+        const p = this.state.pform, q = parseInt(String(p.qty).replace(/\s|\u202f/g, ''), 10), r = parseFloat(String(p.pru).replace(/\s|\u202f/g, '').replace(',', '.'));
+        if (!(q > 0) || !(r > 0)) return this.setState({ pform: { ...p, err: 'Saisissez une quantité et un prix valides.' } });
+        this.S[p.t].qty = q; this.S[p.t].pru = r; this._s = null;
+        this.setState({ pform: null }); this.toastMsg(`Position ${p.t} enregistrée sur ce téléphone`);
+      },
+      help: pf && pf.err ? pf.err : 'Enregistré uniquement sur ce téléphone, jamais envoyé en ligne.',
+      helpC: pf && pf.err ? L : 'var(--mut,#5E6862)'
+    };
+    const navI = k => { const on = !st.detail && st.tab === k; return { bg: on ? 'var(--accentbg,#DCEFE3)' : 'transparent', c: on ? 'var(--accent,#0F5B3E)' : 'var(--mut,#5E6862)', fw: on ? 600 : 400 }; };
+    return {
+      rootRef: this.rootRef, scrollRef: this.scrollRef, feed, clock: new Date(st.now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      sb: isHome ? { bg: 'var(--hero,#0F5B3E)', ink: '#fff' } : { bg: 'var(--bg,#F5F3EE)', ink: 'var(--ink,#15201B)' },
+      v: { home: isHome, detail: !!st.detail, market: !st.detail && st.tab === 'market', watch: !st.detail && st.tab === 'watch', div: !st.detail && st.tab === 'div', alerts: !st.detail && st.tab === 'alerts', nav: !st.detail, fab: !st.detail && st.tab === 'alerts' },
+      gestureBg: st.detail ? 'var(--bg,#F5F3EE)' : 'var(--nav,#fff)',
+      nav: { home: navI('home'), market: navI('market'), watch: navI('watch'), div: navI('div'), alerts: navI('alerts'), badge: active },
+      goHome: () => this.go('home'), goMarket: () => this.go('market'), goWatch: () => this.go('watch'), goDiv: () => this.go('div'), goAlerts: () => this.go('alerts'),
+      back: () => this.setState({ detail: null, scrub: null }),
+      toggleTheme: () => this.setState(s => ({ dark: !s.dark })), toggleHide: () => this.setState(s => ({ hide: !s.hide })), hide: st.hide,
+      openSheet: () => this.openSheet(), h, d, m: mk, w, dv, al, sh, ps,
+      toast: { on: !!st.toast, text: st.toast || '', bottom: st.detail ? '40px' : '106px' }
+    };
+  }
+}
+</script>
+</body>
+</html>

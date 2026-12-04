@@ -1,0 +1,8 @@
+{
+  "appId": "com.aelhajir.actionsaziz",
+  "appName": "Actions Aziz",
+  "webDir": "app",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
