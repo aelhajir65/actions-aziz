@@ -6,7 +6,8 @@ Suivi de portefeuille, Bourse de Casablanca : application Android et web.
 |---|---|
 | `feed/casa_feed.py` | Extrait les cours depuis la page officielle *Live Market* de la Bourse de Casablanca |
 | `app/` | L'application (HTML autonome, fonctionne hors ligne avec les derniers cours connus) |
-| `.github/workflows/cours.yml` | Toutes les 10 min en séance : extrait les cours et publie l'app et `cours.json` sur GitHub Pages |
+| `.github/workflows/cours.yml` | Toutes les 10 min en séance : extrait les cours, publie l'app, `cours.json` et `intraday.json` sur GitHub Pages ; enregistre la clôture du jour dans `data/history.json` |
+| `data/history.json` | Historique des cours de clôture (toutes les valeurs), complété automatiquement |
 | `.github/workflows/apk.yml` | Compile l'APK Android (Capacitor) et le publie dans les *Releases* |
 
 ## Mise en route (une seule fois)
@@ -28,7 +29,9 @@ Ouvrir le fichier sur le téléphone, puis autoriser l'installation depuis cette
 |---|---|
 | Cours, variation du jour, valeur des positions, plus-values | **Réels** (flux de la Bourse, éventuellement différés) |
 | Plus fortes hausses et baisses, hausses/baisses, volume du jour | **Réels** (calculés sur toutes les valeurs du flux) |
-| Courbes 1J / 1S / 1M / 3M, indice MASI | **Simulés** (indiqués comme tels dans l'app) |
+| Courbe 1J | **Réelle** : un point toutes les 10 min pendant la séance (`intraday.json`) |
+| Courbes 1S / 1M / 3M | **Réelles** dès 2 séances enregistrées : clôtures ajoutées chaque jour dans `data/history.json` ; simulées (et signalées) avant |
+| Indice MASI | **Simulé** (indiqué comme tel dans l'app) |
 | Dividendes | Estimations saisies dans le code, à vérifier |
 | Quantités et PRU | Saisis dans l'app (bouton *Modifier*), stockés **uniquement sur le téléphone** |
 
