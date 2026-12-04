@@ -1,0 +1,56 @@
+name: Construire l'APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "assets/**", "capacitor.config.json", "package.json", ".github/workflows/apk.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm install
+
+      - name: Créer le projet Android (Capacitor)
+        run: npx cap add android
+
+      - name: Icône de l'application
+        continue-on-error: true
+        run: npx @capacitor/assets generate --android --iconBackgroundColor '#0F5B3E' --splashBackgroundColor '#0F5B3E'
+
+      - run: npx cap sync android
+
+      - name: Compiler l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../ActionsAziz.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ActionsAziz-apk
+          path: ActionsAziz.apk
+
+      - name: Publier l'APK dans les Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Actions Aziz - version ${{ github.run_number }}
+          body: APK de test (signature de débogage). À installer manuellement sur Android.
+          files: ActionsAziz.apk
