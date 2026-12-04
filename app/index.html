@@ -209,7 +209,7 @@ class Component extends DCLogic {
     tab: 'home', detail: null, period: '1M', dPeriod: '1M', mPeriod: '1M', scrub: null, mk: 'up',
     sheet: false, form: { t: 'AKT', type: 'haut', val: '' }, err: '', toast: null,
     dark: (this.props.theme ?? 'Clair') === 'Sombre', hide: !!this.props.hideAmounts,
-    stars: { AKT: true, CFG: true, CMG: true }, nextId: 5, pform: null, mov: null, mkt: null, flash: {}, feedState: 'sim', lastUpd: null, now: Date.now(),
+    stars: { AKT: true, CFG: true, CMG: true }, nextId: 5, pform: null, mov: null, mkt: null, hist: null, intra: null, flash: {}, feedState: 'sim', lastUpd: null, now: Date.now(),
     alerts: [
       { id: 1, t: 'AKT', type: 'haut', val: 1280, on: true },
       { id: 2, t: 'CMG', type: 'bas', val: 350, on: true },
@@ -222,7 +222,7 @@ class Component extends DCLogic {
       const j = JSON.parse(localStorage.getItem('actionsAziz.v1') || 'null'); if (!j) return;
       for (const t in (j.pos || {})) if (this.S[t]) { this.S[t].qty = j.pos[t].qty; this.S[t].pru = j.pos[t].pru; }
       for (const t in (j.prices || {})) if (this.S[t]) { this.S[t].price = j.prices[t].price; this.S[t].perf['1J'] = j.prices[t].d1; }
-      const keep = {}; ['stars', 'alerts', 'nextId', 'dark', 'hide', 'mov', 'mkt', 'lastUpd', 'srcTime'].forEach(k => { if (j[k] !== undefined) keep[k] = j[k]; });
+      const keep = {}; ['stars', 'alerts', 'nextId', 'dark', 'hide', 'mov', 'mkt', 'lastUpd', 'srcTime', 'hist', 'intra'].forEach(k => { if (j[k] !== undefined) keep[k] = j[k]; });
       Object.assign(this.state, keep);
     } catch (e) {}
   }
@@ -230,7 +230,7 @@ class Component extends DCLogic {
     try {
       const st = this.state, pos = {}, prices = {};
       for (const t in this.S) { pos[t] = { qty: this.S[t].qty, pru: this.S[t].pru }; prices[t] = { price: this.S[t].price, d1: this.S[t].perf['1J'] }; }
-      localStorage.setItem('actionsAziz.v1', JSON.stringify({ pos, prices, stars: st.stars, alerts: st.alerts, nextId: st.nextId, dark: st.dark, hide: st.hide, mov: st.mov, mkt: st.mkt, lastUpd: st.lastUpd, srcTime: st.srcTime }));
+      localStorage.setItem('actionsAziz.v1', JSON.stringify({ pos, prices, stars: st.stars, alerts: st.alerts, nextId: st.nextId, dark: st.dark, hide: st.hide, mov: st.mov, mkt: st.mkt, lastUpd: st.lastUpd, srcTime: st.srcTime, hist: st.hist, intra: st.intra }));
     } catch (e) {}
   }
   componentDidMount() {
@@ -276,8 +276,13 @@ class Component extends DCLogic {
         const r = (v, k) => Math.round(v * k / (v >= 1000 ? 10 : 1)) * (v >= 1000 ? 10 : 1);
         this.state.alerts = this.state.alerts.map(a => a.id === 1 && map.AKT ? { ...a, val: r(map.AKT, 1.05) } : a.id === 2 && map.CMG ? { ...a, val: r(map.CMG, .95) } : a);
       }
-      this.setState({ feedState: 'live', srcTime: j.timestamp ? new Date(j.timestamp).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null }); this.applyPrices(map, true);
+      this.fetchExtra(); this.setState({ feedState: 'live', srcTime: j.timestamp ? new Date(j.timestamp).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : null }); this.applyPrices(map, true);
     } catch (e) { this.setState({ feedState: 'error' }); }
+  }
+  async fetchExtra() {
+    const base = this.url.replace(/cours\.json.*$/, ''), now = Date.now();
+    if (!this._iAt || now - this._iAt > 300000) { this._iAt = now; try { const r = await fetch(base + 'intraday.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this._s = null; this.setState({ intra: j }); } } catch (e) {} }
+    if (!this._hAt || now - this._hAt > 1800000) { this._hAt = now; try { const r = await fetch(base + 'history.json', { cache: 'no-store' }); if (r.ok) { const j = await r.json(); this._s = null; this.setState({ hist: j }); } } catch (e) {} }
   }
   simTick() {
     const map = {};
@@ -326,12 +331,31 @@ class Component extends DCLogic {
     const d = end / (1 + pct / 100) - a[0];
     return a.map((v, i) => v + d * (1 - i / (n - 1)));
   }
+  casaDate() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date()); }
+  fd(d) { return new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
+  ffill(a, fb) { let last = a.find(v => v != null); if (last == null) last = fb; return a.map(v => (v != null ? (last = v) : last)); }
+  realSets() {
+    const H = this.state.hist, I = this.state.intra, real = {}, today = this.casaDate();
+    if (I && I.points && I.points.length >= 2) real['1J'] = { labs: I.points.map(q => q.t), val: t => I.points.map(q => q.p[t]) };
+    if (H && H.dates) {
+      const idx = H.dates.map((d, i) => i).filter(i => H.dates[i] < today);
+      [['1S', 5], ['1M', 21], ['3M', 63]].forEach(([p, n]) => {
+        const sel = idx.slice(-n); if (sel.length < 2) return;
+        real[p] = { labs: sel.map(i => this.fd(H.dates[i])), val: t => sel.map(i => (H.close[t] || [])[i]) };
+      });
+    }
+    return real;
+  }
   series() {
     if (this._s) return this._s;
-    const s = { PORT: {}, MASI: {} }; let seed = 7; const ks = Object.keys(this.S);
-    ks.forEach(t => { s[t] = {}; this.PER.forEach(p => { s[t][p] = this.gen(this.S[t].price, this.S[t].perf[p], this.N[p], this.VOL[p], seed++ * 101); }); });
+    const s = { PORT: {}, MASI: {}, real: {}, labs: {}, span: {} }; let seed = 7; const ks = Object.keys(this.S), real = this.realSets();
+    ks.forEach(t => { s[t] = {}; this.PER.forEach(p => {
+      const r = real[p], g = this.gen(this.S[t].price, this.S[t].perf[p], this.N[p], this.VOL[p], seed++ * 101);
+      s[t][p] = r ? [...this.ffill(r.val(t), this.S[t].price), this.S[t].price] : g;
+    }); });
     this.PER.forEach(p => {
-      s.PORT[p] = s.AKT[p].map((_, i) => ks.reduce((a, t) => a + this.S[t].qty * s[t][p][i], 0));
+      s.real[p] = !!real[p]; s.span[p] = real[p] && p !== '1J' && real[p].labs.length < ({ '1S': 5, '1M': 21, '3M': 63 })[p] ? ` (${real[p].labs.length} séances)` : ''; s.labs[p] = real[p] ? [...real[p].labs, 'Maintenant'] : null;
+      s.PORT[p] = s[ks[0]][p].map((_, i) => ks.reduce((a, t) => a + this.S[t].qty * s[t][p][i], 0));
       s.MASI[p] = this.gen(18254.31, this.MASIP[p], this.N[p], this.VOL[p] * .6, seed++ * 13);
     });
     return this._s = s;
@@ -350,14 +374,14 @@ class Component extends DCLogic {
     if (p === '1S') return this.td(5)[Math.floor(i / 7)] + ' · ' + (9 + i % 7) + ':30';
     return this.td(this.N[p])[i];
   }
-  chart(key, arr, p, w, h) {
+  chart(key, arr, p, w, h, labs) {
     const mn = Math.min(...arr), mx = Math.max(...arr), n = arr.length, pad = 8;
     const Y = v => +(pad + (1 - (v - mn) / (mx - mn || 1)) * (h - 2 * pad)).toFixed(1);
     const xy = arr.map((v, i) => [+(i * w / (n - 1)).toFixed(1), Y(v)]);
     const line = xy.map(q => q.join(',')).join(' ');
     const sc = this.state.scrub, on = !!sc && sc.k === key, i = on ? Math.min(n - 1, sc.i) : n - 1;
     return {
-      line, area: line + ` ${w},${h} 0,${h}`, on, x: xy[i][0], y: xy[i][1], y0: Y(arr[0]), label: on ? this.lab(p, i) : '', val: arr[i], first: arr[0],
+      line, area: line + ` ${w},${h} 0,${h}`, on, x: xy[i][0], y: xy[i][1], y0: Y(arr[0]), label: on ? (labs ? labs[Math.min(i, labs.length - 1)] : this.lab(p, i)) : '', val: arr[i], first: arr[0],
       onMove: e => { const r = e.currentTarget.getBoundingClientRect(); const ii = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / r.width * (n - 1)))); const c = this.state.scrub; if (!c || c.k !== key || c.i !== ii) this.setState({ scrub: { k: key, i: ii } }); },
       onLeave: () => this.setState({ scrub: null })
     };
@@ -405,9 +429,10 @@ class Component extends DCLogic {
     const feed = st.feedState === 'live' ? { dot: '#9FE0B8', label: `Cours du ${stm} · ${open ? 'séance ouverte' : 'marché fermé'}`, short: `Bourse de Casablanca · ${stm}` }
       : st.feedState === 'error' ? { dot: '#F08A74', label: `Hors ligne · derniers cours connus${st.srcTime ? ' (' + st.srcTime + ')' : ''}`, short: 'Hors ligne · derniers cours connus' }
       : { dot: '#F2C14E', label: `Simulation · ${open ? 'séance ouverte' : 'marché fermé'} · ${tm}`, short: `Simulation · ${tm}` };
-    const hc = this.chart('home', ser.PORT[st.period], st.period, 350, 110);
+    const hc = this.chart('home', ser.PORT[st.period], st.period, 350, 110, ser.labs[st.period]);
     const hch = hc.val - hc.first;
-    hc.caption = hc.on ? `${hc.label} · ${m(f(hc.val))} MAD (simulé)` : `${this.PL[st.period]} · courbe simulée`;
+    const hreal = ser.real[st.period], nh = (st.hist && st.hist.dates) ? st.hist.dates.length : 0;
+    hc.caption = hc.on ? `${hc.label} · ${m(f(hc.val))} MAD${hreal ? '' : ' (simulé)'}` : hreal ? `${this.PL[st.period]}${ser.span[st.period]} · ${m(sg(hch))} MAD (${sg(pc(hch, hc.first))} %)` : `${this.PL[st.period]} · courbe simulée${st.period === '1J' ? '' : ` · historique : ${nh} séance${nh > 1 ? 's' : ''}`}`;
     const [ti, tdc] = f(tot).split(',');
     const h = {
       totInt: m(ti), totDec: st.hide ? '' : ',' + tdc, pnl: m(sg(pnl)), pnlPct: sg(pc(pnl, cost)) + ' %', day: m(sg(day)), dayPct: sg(pc(day, prev)) + ' %', masiDay: sg(this.MASIP['1J']) + ' %', pnlC: pnl >= 0 ? '#9FE0B8' : '#FFB4A3', dayC: day >= 0 ? '#9FE0B8' : '#FFB4A3', masiC: this.MASIP['1J'] >= 0 ? '#9FE0B8' : '#FFB4A3',
@@ -419,11 +444,11 @@ class Component extends DCLogic {
     };
     let d = {};
     if (st.detail) {
-      const t = st.detail, s = S[t], dc = this.chart('det', ser[t][st.dPeriod], st.dPeriod, 354, 180);
+      const t = st.detail, s = S[t], dc = this.chart('det', ser[t][st.dPeriod], st.dPeriod, 354, 180, ser.labs[st.dPeriod]);
       const ch = dc.val - dc.first, chp = ch / dc.first * 100, up = ch >= 0, pl = s.qty * (s.price - s.pru);
       d = {
         t, name: s.name, sector: s.sector, price: f(dc.val), pcol: dc.on ? 'inherit' : fc(t, 'inherit'), c: dc, lc: up ? (st.dark ? '#5BD08F' : '#13804F') : (st.dark ? '#F08A74' : '#B23A27'),
-        chg: `${sg(ch)} (${sg(chp)} %)`, chgLabel: (dc.on ? dc.label : this.PL[st.dPeriod]) + ' · courbe simulée', chgBg: up ? GB : LB, chgC: up ? G : L,
+        chg: `${sg(ch)} (${sg(chp)} %)`, chgLabel: (dc.on ? dc.label : this.PL[st.dPeriod] + ser.span[st.dPeriod]) + (ser.real[st.dPeriod] ? '' : ' · courbe simulée'), chgBg: up ? GB : LB, chgC: up ? G : L,
         tabs: this.tabs(st.dPeriod, 'dPeriod', ['var(--ink,#15201B)', 'var(--bg,#F5F3EE)'], 'var(--mut,#5E6862)'),
         qty: f(s.qty, 0), pru: f(s.pru) + ' MAD', val: m(f(s.qty * s.price) + ' MAD'), cost: m(f(s.qty * s.pru) + ' MAD'),
         pl: m(sg(pl)) + ' MAD · ' + sg((s.pru ? (s.price / s.pru - 1) * 100 : 0)) + ' %', plBg: pl >= 0 ? GB : LB, plC: pl >= 0 ? G : L,
