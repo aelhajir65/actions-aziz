@@ -1,0 +1,66 @@
+name: Cours Bourse de Casablanca
+
+on:
+  schedule:
+    # Toutes les 10 min, lun-ven, 9h-15h50 UTC = heure de Casablanca (GMT depuis le 20/09/2026)
+    # GitHub peut retarder ces exécutions de plusieurs minutes.
+    - cron: "*/10 9-15 * * 1-5"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["app/**", "feed/**", ".github/workflows/cours.yml"]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Compléter la chaîne de certificats du site de la Bourse
+        # Le serveur semble ne pas envoyer son certificat intermédiaire :
+        # on le télécharge via l'adresse indiquée dans le certificat (AIA).
+        run: |
+          HOST=www.casablanca-bourse.com
+          cp "$(python -c 'import certifi; print(certifi.where())')" ca.pem
+          echo | openssl s_client -connect $HOST:443 -servername $HOST 2>/dev/null | openssl x509 -outform PEM > leaf.pem || true
+          URL=$(openssl x509 -in leaf.pem -noout -text 2>/dev/null | grep -oP 'CA Issuers - URI:\K\S+' | head -1 || true)
+          echo "Intermédiaire : ${URL:-aucun}"
+          if [ -n "$URL" ]; then
+            curl -fsSL "$URL" -o inter.crt || true
+            (openssl x509 -inform DER -in inter.crt -outform PEM 2>/dev/null || openssl x509 -in inter.crt -outform PEM 2>/dev/null) >> ca.pem || true
+          fi
+          echo "REQUESTS_CA_BUNDLE=$PWD/ca.pem" >> "$GITHUB_ENV"
+
+      - name: Préparer le site et extraire les cours
+        run: |
+          mkdir -p site
+          cp -r app/. site/
+          if ! python feed/casa_feed.py --out site/cours.json; then
+            echo "::warning::Extraction échouée : on republie les derniers cours connus"
+            curl -fsSL "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/cours.json" -o site/cours.json || true
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
